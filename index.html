@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Password Manager</title>
+<style>
+body { font-family: Arial; margin: 40px; }
+input, button { padding: 10px; margin: 5px; }
+.list { margin-top: 20px; }
+.item { border-bottom: 1px solid #ccc; padding: 10px; }
+</style>
+</head>
+<body>
+
+<h2>🔐 Password Manager</h2>
+
+<input id="site" placeholder="Website">
+<input id="user" placeholder="Username">
+<input id="pass" placeholder="Password">
+<button onclick="save()">Save</button>
+
+<div class="list" id="output"></div>
+
+<script>
+function encrypt(text) {
+    return btoa(text); // Basic encoding for demo
+}
+
+function decrypt(text) {
+    return atob(text);
+}
+
+function save() {
+    let site = document.getElementById("site").value;
+    let user = document.getElementById("user").value;
+    let pass = encrypt(document.getElementById("pass").value);
+
+    let data = JSON.parse(localStorage.getItem("passwords") || "[]");
+    data.push({ site, user, pass });
+    localStorage.setItem("passwords", JSON.stringify(data));
+    show();
+}
+
+function show() {
+    let data = JSON.parse(localStorage.getItem("passwords") || "[]");
+    let html = "";
+    data.forEach((item, idx) => {
+        html += `
+        <div class="item">
+            <b>${item.site}</b><br>
+            Username: ${item.user}<br>
+            Password: ${decrypt(item.pass)}<br>
+            <button onclick="del(${idx})">Delete</button>
+        </div>`;
+    });
+    document.getElementById("output").innerHTML = html;
+}
+
+function del(i) {
+    let data = JSON.parse(localStorage.getItem("passwords") || "[]");
+    data.splice(i, 1);
+    localStorage.setItem("passwords", JSON.stringify(data));
+    show();
+}
+
+show();
+</script>
+</body>
+</html>
